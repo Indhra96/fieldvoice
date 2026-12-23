@@ -92,7 +92,7 @@ export function WorkOrders({ pack, onSearchManual }: { pack: ConfigPack; onSearc
       const output = await localModels.run({ id: crypto.randomUUID(), type: 'speak', text }, () => undefined) as { audio: Float32Array; sampleRate: number }
       const context = new AudioContext()
       const buffer = context.createBuffer(1, output.audio.length, output.sampleRate)
-      buffer.copyToChannel(output.audio, 0)
+      buffer.getChannelData(0).set(output.audio)
       const source = context.createBufferSource()
       source.buffer = buffer
       source.connect(context.destination)
@@ -132,7 +132,7 @@ export function WorkOrders({ pack, onSearchManual }: { pack: ConfigPack; onSearc
       <div className="form-actions"><button className="primary-button" disabled={!source.trim() || busy} onClick={() => void analyze()}>{busy ? 'Loading local extraction model…' : 'Suggest fields from text'}</button>{draft && <button className="secondary-button" onClick={() => { setSource(''); setDraft(null); setEntityHints([]) }}>Discard draft</button>}</div>
       {error && <p className="error-message" role="alert">{error}</p>}
       {draft && <section className="review-panel" aria-label="Review work order before saving"><div className="review-heading"><h3>Review before saving</h3><span>Nothing is saved until you confirm.</span></div><label className="field-label">Title<input value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} /></label><label className="field-label">Description<textarea rows={3} value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} /></label><div className="two-fields"><label className="field-label">Asset ID<input value={draft.assetId ?? ''} onChange={(event) => setDraft({ ...draft, assetId: event.target.value || undefined })} /></label><label className="field-label">Fault type<input value={draft.faultType ?? ''} onChange={(event) => setDraft({ ...draft, faultType: event.target.value || undefined })} /></label></div><label className="field-label">Severity<select value={draft.severity} onChange={(event) => setDraft({ ...draft, severity: event.target.value as WorkOrder['severity'] })}>{['low', 'normal', 'high', 'critical'].map((value) => <option key={value}>{value}</option>)}</select></label>
-        {entityHints.length > 0 && <div className="field-evidence"><strong>BERT entity hints for review</strong>{entityHints.map((item, index) => <span key={item.entity_group + item.word + index}><b>{item.entity_group ?? 'Entity'}</b> “{item.word}” · model score {item.score?.toFixed(2) ?? '—'}</span>)}</div>}
+        {entityHints.length > 0 && <div className="field-evidence"><strong>BERT entity hints for review</strong>{entityHints.map((item, index) => <span key={(item.entity_group ?? '') + (item.word ?? '') + index}><b>{item.entity_group ?? 'Entity'}</b> “{item.word ?? ''}” · model score {item.score?.toFixed(2) ?? '—'}</span>)}</div>}
         <div className="field-evidence"><strong>Exact rule matches</strong>{findings.length ? findings.map((item, index) => <span key={item.field + index}><b>{item.field}</b> “{source.slice(item.start, item.end)}” · matched source span</span>) : <span>No supported fields matched. Review the text and fill any fields yourself.</span>}</div><button className="primary-button" onClick={() => void confirm()}>Confirm and save locally</button>
       </section>}
     </section>
