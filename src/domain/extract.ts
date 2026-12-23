@@ -1,7 +1,7 @@
 import type { ConfigPack, Finding, WorkOrder } from './schema'
 
 const patterns: Array<[string, RegExp]> = [
-  ['assetId', /\b(?:asset|unit|machine|ahu|chiller|pump)[\s#:-]*([A-Z0-9][A-Z0-9-]{1,15})\b/i],
+  ['assetId', /\b(?:(?:asset|unit|machine)[\s#:-]*)?((?:ahu|chiller|pump)[\s#:-]*[A-Z0-9][A-Z0-9-]{1,15}|[A-Z0-9][A-Z0-9-]{1,15})\b/i],
   ['reading', /\b\d+(?:\.\d+)?\s?(?:psi|bar|°?f|°?c|v|a|hz|rpm|%|amps?|volts?|cfm|l\/s|gpm|mm|cm|kpa|kw)\b/i],
   ['partNumber', /\b(?:part|p\/n)[\s#:-]*([A-Z0-9][A-Z0-9-]{2,20})\b/i],
 ]
