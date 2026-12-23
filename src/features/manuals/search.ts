@@ -1,7 +1,7 @@
 import type { ManualChunk } from '../../domain/schema'
 
 export function splitIntoChunks(text: string, maxChars = 900, overlap = 120): Array<{ section: string; text: string }> {
-  const paragraphs = text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
+  const paragraphs = text.split(/\n\s*\n|(?=^#{1,4}\s)/m).map((p) => p.trim()).filter(Boolean)
   const output: Array<{ section: string; text: string }> = []
   let section = 'Document'
   let buffer = ''
