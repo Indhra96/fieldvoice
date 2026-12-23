@@ -29,7 +29,10 @@ async function extractFile(file: File): Promise<string> {
     }
     return pages.join('\n\n')
   }
-  if (/\.(md|markdown|txt)$/i.test(file.name) || file.type.startsWith('text/')) return (await file.text()).replace(/\u0000/g, '').replace(/[\u0001-\u0008\u000b\u000c\u000e-\u001f]/g, '')
+  if (/\.(md|markdown|txt)$/i.test(file.name) || file.type.startsWith('text/')) return Array.from(await file.text()).filter((character) => {
+    const code = character.charCodeAt(0)
+    return code !== 0 && !(code >= 1 && code <= 8) && code !== 11 && code !== 12 && !(code >= 14 && code <= 31)
+  }).join('')
   throw new Error('Import PDF, Markdown, or plain text files only.')
 }
 
