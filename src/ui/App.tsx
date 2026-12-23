@@ -39,7 +39,7 @@ export function App() {
   }, [])
   useEffect(() => { const update = () => setRoute(readRoute()); window.addEventListener('hashchange', update); return () => window.removeEventListener('hashchange', update) }, [])
   useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; localStorage.setItem('fieldvoice-theme', dark ? 'dark' : 'light') }, [dark])
-  const go = (next: Route) => { window.location.hash = `/${next}`; setRoute(next); setMobileOpen(false) }
+  const go = (next: Route) => { window.history.pushState(null, '', `#/${next}`); setRoute(next); setMobileOpen(false) }
   const activatePack = (value: ConfigPack) => { setPack(value); localStorage.setItem('fieldvoice-pack', value.id) }
   return <div className="app-shell">
     {mobileOpen && <button className="scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
