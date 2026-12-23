@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AudioLines, LoaderCircle, Mic, MicOff, Square } from 'lucide-react'
+import { AudioLines, LoaderCircle, Mic, Square } from 'lucide-react'
 import { localModels } from '../../ml/client'
 
 type CaptureStatus = 'idle' | 'recording' | 'processing'
