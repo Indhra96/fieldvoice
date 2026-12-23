@@ -7,7 +7,12 @@ export function splitIntoChunks(text: string, maxChars = 900, overlap = 120): Ar
   let section = 'Document'
   let buffer = ''
   for (const paragraph of paragraphs) {
-    if (/^#{1,4}\s|^\d+(?:\.\d+)*\s+/.test(paragraph)) section = paragraph.replace(/^#{1,4}\s*/, '')
+    if (/^#{1,4}\s|^\d+(?:\.\d+)*\s+/.test(paragraph)) {
+      if (buffer.trim()) output.push({ section, text: buffer })
+      buffer = ''
+      section = paragraph.replace(/^#{1,4}\s*/, '')
+      continue
+    }
     const next = buffer ? buffer + '\n\n' + paragraph : paragraph
     if (next.length > maxChars && buffer) {
       output.push({ section, text: buffer })
