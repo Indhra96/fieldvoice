@@ -7,7 +7,7 @@ const scope = self as DedicatedWorkerGlobalScope
 env.allowLocalModels = false
 env.allowRemoteModels = true
 env.useBrowserCache = true
-env.backends.onnx.wasm.numThreads = 1
+if (env.backends.onnx.wasm) env.backends.onnx.wasm.numThreads = 1
 
 type Pipeline = (input: unknown, options?: Record<string, unknown>) => Promise<unknown>
 const models = new Map<string, Promise<Pipeline>>()
