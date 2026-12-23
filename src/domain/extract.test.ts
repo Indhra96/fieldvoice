@@ -8,7 +8,7 @@ describe('field extraction', () => {
   it('returns exact source spans for asset, reading, and fault rules', () => {
     const source = 'AHU-12 has a blocked filter at 220 CFM.'
     const result = extractFindings(source, pack)
-    expect(result.map((item) => source.slice(item.start, item.end))).toEqual(['AHU-12', 'blocked filter'])
+    expect(result.map((item) => source.slice(item.start, item.end))).toEqual(['AHU-12', 'blocked filter', '220 CFM'])
     expect(result.map((item) => item.field)).toContain('faultType')
   })
   it('applies configured safety phrase severity', () => {
