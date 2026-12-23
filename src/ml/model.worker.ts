@@ -22,7 +22,7 @@ function progress(id: string, task: string, item: Record<string, unknown>) {
 }
 
 const pipelineBackends = new Map<string, 'WebGPU' | 'WASM'>()
-async function getPipeline(task: string, model: string, id: string): Promise<Pipeline> {
+async function getPipeline(task: string, model: string): Promise<Pipeline> {
   const key = task + ':' + model
   let pending = models.get(key)
   if (!pending) {
@@ -116,23 +116,23 @@ async function run(command: ModelCommand) {
   const { id } = command
   try {
     let result: unknown
-    let task = command.type
+    const task = command.type
     if (command.type === 'transcribe') {
       activeLoads.set(id, 'automatic-speech-recognition:' + command.model)
-      const transcriber = await getPipeline('automatic-speech-recognition', command.model, id)
+      const transcriber = await getPipeline('automatic-speech-recognition', command.model)
       const audio = resample(command.audio, command.sampleRate, 16000)
       result = await transcriber(audio, { sampling_rate: 16000, return_timestamps: false })
       activeLoads.delete(id)
     } else if (command.type === 'embed') {
       const key = 'feature-extraction:Xenova/all-MiniLM-L6-v2'
       activeLoads.set(id, key)
-      const model = await getPipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2', id)
+      const model = await getPipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2')
       const vectors = await model(command.texts, { pooling: 'mean', normalize: true }) as { tolist?: () => number[][] }
       result = vectors.tolist ? vectors.tolist() : vectors
       activeLoads.delete(id)
     } else if (command.type === 'entities') {
       activeLoads.set(id, 'token-classification:Xenova/bert-base-NER')
-      const model = await getPipeline('token-classification', 'Xenova/bert-base-NER', id)
+      const model = await getPipeline('token-classification', 'Xenova/bert-base-NER')
       result = await model(command.text, { aggregation_strategy: 'simple' })
       activeLoads.delete(id)
     } else if (command.type === 'vad') {
